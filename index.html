@@ -352,6 +352,11 @@ input[type=text],input[type=number],textarea,select{border-color:#9fdbe6}
 .learn p{margin:0;font-size:20px;line-height:1.55}
 .learn-tips{margin:0;padding-right:22px;font-size:21px;line-height:1.8;list-style:none}
 .finale{margin-bottom:18px}
+/* step-by-step reveal: each click on "הבא" shows the next item */
+.learn-hide{display:none!important}
+.learn-in{animation:learnIn .5s ease-out}
+@keyframes learnIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.learn-in{animation:none}}
 /* celebration: emojis start above the screen, fall down while swaying, then disappear */
 .confetti{position:fixed;top:-70px;z-index:90;pointer-events:none;will-change:transform;
   animation:fall var(--dur,4s) linear var(--delay,0s) forwards,sway 1.2s ease-in-out var(--delay,0s) infinite alternate}
@@ -784,6 +789,11 @@ function compatWarn(msg) {
   <div class="card">
     <h2>🎓 מה למדנו היום?</h2>
     <p class="lead">היום היינו <b>מרגלים</b>, <b>פורצים</b> ו<b>שומרי סודות</b>. בואו נזכור מה גילינו:</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" id="learn-next">👆 הבא</button>
+      <span class="hint" id="learn-count" style="margin:0"></span>
+      <button class="btn ghost small" id="learn-reset" hidden>↺ מההתחלה</button>
+    </div>
   </div>
   <div class="learn-grid">
     <div class="card learn"><div class="emo">🏛️</div><h3>צפנים עתיקים</h3>
@@ -799,7 +809,7 @@ function compatWarn(msg) {
     <div class="card learn"><div class="emo">📱</div><h3>אימות דו-שלבי</h3>
       <p>סיסמה היא <b>משהו שאתם יודעים</b>. גם אם מישהו גילה אותה, הוא צריך עוד <b>משהו שיש לכם</b>: קוד שמגיע לטלפון. שני מנעולים שונים = הרבה יותר קשה לפרוץ! בדיוק כמו הקופסה של אפי: לא הספיק לפתור שלב אחד, הייתם צריכים את כולם.</p></div>
   </div>
-  <div class="card">
+  <div class="card" id="learn-tips-card">
     <h3>💡 ומה אתם יכולים לעשות?</h3>
     <ul class="learn-tips">
       <li>🔑 לבחור סיסמה <b>ארוכה</b> (משפט שלם זה מצוין) ולא לספר אותה לאף אחד (חוץ מההורים).</li>
@@ -2383,6 +2393,34 @@ $('#esc-d').addEventListener('keydown', e => { if (e.key === 'Enter') escTryDiv(
 $('#esc-new').onclick = () => { escNew(); $('#esc-w1').closest('details').open = false; };
 $('#esc-eye').onclick = () => ['#esc-w1', '#esc-w3'].forEach(id => { const i = $(id); i.type = i.type === 'password' ? 'text' : 'password'; });
 window.addEventListener('resize', () => { if ($('#tab-escape').classList.contains('active')) escLayout(); });
+
+// "What did we learn": reveal one item per click (cards, then each tip, then the finale)
+const learnSteps = [...$$('#tab-learn .learn'), ...$$('#learn-tips-card li'), $('#tab-learn .finale')];
+let learnShown = 0;
+function learnRender(animateLast) {
+  learnSteps.forEach((el, i) => { el.classList.toggle('learn-hide', i >= learnShown); el.classList.remove('learn-in'); });
+  const anyTip = $$('#learn-tips-card li').some(li => !li.classList.contains('learn-hide'));
+  $('#learn-tips-card').classList.toggle('learn-hide', !anyTip);
+  const done = learnShown >= learnSteps.length;
+  $('#learn-next').hidden = done;
+  $('#learn-reset').hidden = learnShown === 0;
+  $('#learn-count').textContent = done ? '' : `${learnShown} / ${learnSteps.length}`;
+  if (animateLast && learnShown) {
+    const el = learnSteps[learnShown - 1];
+    void el.offsetWidth; el.classList.add('learn-in');
+    (el.tagName === 'LI' ? $('#learn-tips-card') : el).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (done) setTimeout(() => $('#learn-party').click(), 500); // the finale celebrates by itself
+  }
+}
+function learnNext() { if (learnShown < learnSteps.length) { learnShown++; learnRender(true); } }
+$('#learn-next').onclick = learnNext;
+$('#learn-reset').onclick = () => { learnShown = 0; learnRender(false); window.scrollTo(0, 0); };
+// presentation clickers and the keyboard: arrows, Page Down or Space also show the next item
+document.addEventListener('keydown', e => {
+  if (!$('#tab-learn').classList.contains('active') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); learnNext(); }
+});
+learnRender(false);
 
 // "What did we learn": a short, gentle burst of falling emojis
 $('#learn-party').onclick = () => {
