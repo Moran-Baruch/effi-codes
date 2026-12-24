@@ -342,6 +342,21 @@ input[type=text],input[type=number],textarea,select{border-color:#9fdbe6}
 .strip .c{background:#5ccbdd}
 .w-center{stroke:#d3f1f6}
 .vc-setup summary{color:#0b6f8a}
+/* ===== What did we learn ===== */
+.learn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}
+@media (max-width:1000px){.learn-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:650px){.learn-grid{grid-template-columns:1fr}}
+.learn-grid .card{margin:0}
+.learn .emo{font-size:52px;line-height:1.1}
+.learn h3{margin:6px 0 6px}
+.learn p{margin:0;font-size:20px;line-height:1.55}
+.learn-tips{margin:0;padding-right:22px;font-size:21px;line-height:1.8;list-style:none}
+.finale{margin-bottom:18px}
+/* celebration: emojis start above the screen, fall down while swaying, then disappear */
+.confetti{position:fixed;top:-70px;z-index:90;pointer-events:none;will-change:transform;
+  animation:fall var(--dur,4s) linear var(--delay,0s) forwards,sway 1.2s ease-in-out var(--delay,0s) infinite alternate}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(calc(100vh + 140px)) rotate(540deg)}}
+@keyframes sway{from{margin-left:-22px}to{margin-left:22px}}
 .site-foot{text-align:center;color:var(--muted);font-size:15px;padding:0 16px 24px}
 .compat-warn{background:#d63031;color:#fff;padding:12px 20px;font-size:20px;font-weight:700;text-align:center;position:relative;z-index:60}
 .compat-warn button{margin-right:14px;border:0;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-size:16px;padding:4px 12px;border-radius:8px;cursor:pointer}
@@ -2378,8 +2393,8 @@ $('#learn-party').onclick = () => {
     s.textContent = E[i % E.length];
     s.style.left = Math.random() * 100 + 'vw';
     s.style.fontSize = (24 + Math.random() * 26) + 'px';
-    s.style.animationDuration = (3 + Math.random() * 2.5) + 's';
-    s.style.animationDelay = Math.random() * 1.2 + 's';
+    s.style.setProperty('--dur', (3 + Math.random() * 2.5) + 's');
+    s.style.setProperty('--delay', Math.random() * 1.2 + 's');
     document.body.appendChild(s);
     setTimeout(() => s.remove(), 7000);
   }
