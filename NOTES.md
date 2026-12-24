@@ -64,6 +64,7 @@ A box of coins locked with a 3-digit lock.
 - Decide on the extra tabs.
 
 ## Backup & website
-- **Public GitHub repo** `Moran-Baruch/cyphers` (branch `main`), with **GitHub Pages**: https://moran-baruch.github.io/cyphers/ . Commit and push after changes; the site updates within a minute or two.
+- **Public GitHub repo** `Moran-Baruch/effi-codes` (branch `main`), with **GitHub Pages**: https://moran-baruch.github.io/effi-codes/ . Commit and push after changes; the site updates within a minute or two.
+- The first repo, `Moran-Baruch/cyphers`, has a stuck Pages deployment (GitHub never publishes it) and is no longer updated. It can be deleted from GitHub's settings.
 - **Copyright:** © 2026 Moran Baruch, all rights reserved (`LICENSE` file and a footer on the site). Not open source.
 - An older secret gist (`ab2feb0d4eda54fb64240bd043f913df`) also holds a copy of the site; it is no longer updated.
